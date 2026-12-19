@@ -93,7 +93,7 @@ Run in this order (`pipeline.py`):
 | --- | --- | --- |
 | `prepare_scenarios` | `prepare_scenario_pathways` | Filters to the scenario pair, computes TMSR growth factors, labels increasing/decreasing technologies, and maps the raw scenario columns onto the model's financial surface names |
 | `prepare_asset_forecast_panel` | `prepare_asset_forecast_panel` | Filters companies and assets, applies the CCS suffix and the horizon cut, assigns scenario geographies, allocates capacity by ownership, optionally collapses to company granularity, and attaches technology lifetimes |
-| `prepare_company_projection_inputs` | `prepare_company_projection_inputs` | Aggregates the asset panel to company level and pivots the scenario pair onto it, one wide row per company-year |
+| `prepare_company_projection_inputs` | `prepare_company_projection_inputs` | Aggregates the asset panel to company level and pivots the scenario pair onto it, one wide row per company-year; applies the optional sector-share build-out rule (`_sector_share.py`) |
 
 Node names are namespaced, so they appear in the log as
 `prepare_scenario_asset_and_company_inputs.prepare_scenarios` and so on.
@@ -139,6 +139,7 @@ company-technology, and the plots lose their per-asset detail when it is on.
 | `company_ids`, `ownership_type`, `ownership_aggregation`, `ccs_on`, `max_forecast_horizon` | `conf/base/parameters_prepare_scenario_asset_and_company_inputs.yml` |
 | `reduce_granularity_from_asset_to_company_level` | `conf/base/parameters_prepare_scenario_asset_and_company_inputs.yml` |
 | `decom_cost_fraction_of_capex`, `price_floor`, `capture_price` | `conf/base/parameters_prepare_scenario_asset_and_company_inputs.yml` |
+| `sector_share_start_threshold` | `conf/base/parameters_prepare_scenario_asset_and_company_inputs.yml` |
 
 Three keys adjust the scenario surface before anything downstream reads it, in
 this order: `price_floor` (method `lrmc` lifts the regional power price, in
@@ -154,6 +155,12 @@ owner ruling (null restores the delivered scrap value). The order matters only
 for which columns exist when each step runs: none of the three reads another's
 output, and the earnings stage multiplies the (floored) price by the capture
 factor regardless.
+
+`sector_share_start_threshold` ships at null (off). With a number,
+`prepare_company_projection_inputs` builds every increasing technology that the
+scenario starts at or below that share of the sector by the sector-share rule
+instead of the technology-share rule - see the
+[methodology note](../methodology_notes.md#build-out-rule-technology-share-or-sector-share).
 
 Every key this stage reads is defined in its own file - the pipeline declares
 them explicitly in `PIPELINE_PARAMETERS`, so a key it does not list is not

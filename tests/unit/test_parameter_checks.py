@@ -61,6 +61,8 @@ def test_an_unknown_choice_raises_naming_the_key(shipped, name):
         ("decom_cost_fraction_of_capex", -0.1),
         ("price_floor.discount_rate", 0.0),
         ("price_floor.discount_rate", 1.0),
+        ("sector_share_start_threshold", 1.5),
+        ("sector_share_start_threshold", -0.1),
     ],
 )
 def test_out_of_range_values_raise(shipped, name, value):
@@ -70,6 +72,11 @@ def test_out_of_range_values_raise(shipped, name, value):
 
 def test_null_switches_a_ranged_feature_off(shipped):
     check_parameters(_with(shipped, "decom_cost_fraction_of_capex", None))
+    check_parameters(_with(shipped, "sector_share_start_threshold", None))
+
+
+def test_the_sector_share_rule_is_off_as_shipped(shipped):
+    assert shipped["sector_share_start_threshold"] is None
 
 
 def test_lrmc_needs_a_discount_rate():
@@ -103,6 +110,7 @@ def test_one_log_line_lists_the_active_options(shipped, caplog):
         check_parameters(shipped)
     assert "dcf.negative_tv_method=bounded_annuity" in caplog.text
     assert "company_npv_floor=False" in caplog.text
+    assert "sector_share_start_threshold=None" in caplog.text
 
 
 def test_the_hook_checks_the_run_parameters(shipped):

@@ -23,6 +23,7 @@ PIPELINE_PARAMETERS = {
     "ownership_type",
     "price_floor",
     "reduce_granularity_from_asset_to_company_level",
+    "sector_share_start_threshold",
     "target_scenario",
 }
 
@@ -65,6 +66,7 @@ def create_pipeline(**kwargs) -> Pipeline:
                 inputs={
                     "asset_forecast_panel": "asset_forecast_panel",
                     "scenario_pathways": "_scenario_pathways",
+                    "sector_share_start_threshold": "params:sector_share_start_threshold",
                 },
                 outputs="company_projection_inputs",
                 name="prepare_company_projection_inputs",
