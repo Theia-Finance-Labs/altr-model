@@ -116,6 +116,61 @@ year applies the same floor, `frozen_capacity_at_retirement` included; the raw
 `retirement_year` carried on the panel is the *input* to it, not the year the
 asset actually stops.
 
+## Build-out rule: technology share or sector share
+
+A company's capacity in a technology follows the scenario by the
+**technology-share rule**: its own start capacity is multiplied by the
+scenario's growth in that technology,
+`company(t) = company(t0) × scenario(t) / scenario(t0)`. The rule fails for an
+increasing technology that the scenario starts at or near zero. Where the
+scenario starts the technology at zero in a region the rate is infinite; where
+it starts at a sliver, the rate is a multiple no company builds - a pathway
+from 1 MW to 100 MW hands every holder of that technology a 100-fold build-out,
+whatever its size.
+
+`sector_share_start_threshold` (default `null`, off) switches such technologies
+to the **sector-share rule** - the sector market-share approach of the PACTA
+methodology. The company takes its share of the whole sector times the capacity
+the scenario adds in the technology:
+
+`company(t) = company(t0) + company_sector(t0) / scenario_sector(t0) × (scenario(t) − scenario(t0))`
+
+- `company_sector(t0)` is the company's start capacity across all its
+  technologies in the sector and scenario geography. `scenario_sector(t0)` is
+  the scenario's start capacity across the sector's leaf technologies in that
+  geography; the aggregate parents (`CoalCap` next to its CCS variants) are
+  left out so nothing is counted twice.
+- The result is finite wherever the scenario's sector is not empty, and it does
+  not depend on the pathway unit: scenario capacity enters only as a ratio.
+- The threshold is the technology's share of the scenario's sector capacity at
+  the start. An increasing technology at or below it takes the sector-share
+  rule: `0` switches exact-zero starts only, `0.01` starts up to 1% of the
+  sector, `1` every increasing technology.
+- A technology-geography switches in **both** scenarios when **either** starts
+  it at or below the threshold, so the baseline and the target pathway are
+  built by one rule. The run log lists the pairs that switched.
+
+Three things to hold when reading a run with the option on:
+
+- **The build-out moves towards the large companies.** Under the
+  technology-share rule the build-out goes to whoever already holds the
+  technology, in proportion to that holding. Under the sector-share rule it
+  goes to every holder in proportion to its whole fleet, so a coal-heavy
+  company with one small wind farm is handed a wind build-out sized to its coal
+  fleet.
+- **Part of the scenario's build-out stays unallocated.** The rule changes how
+  much a company builds, not who builds: a trajectory still exists only where
+  the company holds an asset in that technology and geography (see the next
+  section). PACTA also hands build-out to sector participants that do not hold
+  the technology; ALTR does not.
+- **"Increasing" is read from the target pathway**, not from a fixed list of
+  low-carbon technologies. A fossil technology that the target scenario grows
+  in a region counts as increasing, and switches with the rest at a high
+  threshold.
+
+Runs with different thresholds are different models of the build-out: compare
+results within one setting only.
+
 ## Synthetic assets for increasing technologies
 
 For technologies whose scenario pathway is *increasing* (a renewables

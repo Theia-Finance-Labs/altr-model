@@ -53,16 +53,18 @@ CHOICES: dict[str, tuple[str, ...]] = {
 BOUNDS: dict[str, tuple[float, float, bool]] = {
     "decom_cost_fraction_of_capex": (0.0, 1.0, True),
     "price_floor.discount_rate": (0.0, 1.0, False),
+    "sector_share_start_threshold": (0.0, 1.0, True),
 }
 
 #: Ranged keys where null is legal and switches the feature off.
-NULLABLE = frozenset({"decom_cost_fraction_of_capex"})
+NULLABLE = frozenset({"decom_cost_fraction_of_capex", "sector_share_start_threshold"})
 
-#: On/off switches worth naming in the run log next to the choices.
+#: Switches worth naming in the run log next to the choices.
 LOGGED_SWITCHES = (
     "price_ramp",
     "dcf.stranding_aware_tv",
     "company_npv_floor",
+    "sector_share_start_threshold",
 )
 
 _MISSING = object()

@@ -245,3 +245,34 @@ price_floor:
 #         FULL scenarios table: a file cut to the run's two scenarios has no
 #         peers.
 carbon_price_fill: "none"
+
+# ── Build-out rule for increasing technologies (sector share) ───────────────────
+# A company's capacity in an INCREASING technology follows the scenario by the
+# technology-share rule: its own start capacity times the scenario's growth in
+# that technology, company(t) = company(t0) x scenario(t) / scenario(t0).
+# Where the scenario starts the technology at zero that rate is infinite, and
+# where it starts at a sliver it is a multiple no company builds (a 1 MW start
+# that reaches 100 MW hands every holder a 100x build-out).
+# The sector-share rule - the sector market-share approach of the PACTA
+# methodology - gives the company its share of the WHOLE sector times the
+# capacity the scenario adds in the technology:
+#   company(t) = company(t0) + company_sector(t0) / scenario_sector(t0)
+#                              x (scenario(t) - scenario(t0))
+# Every term is per scenario geography at the start year; the scenario's sector
+# total counts leaf technologies only (no `CoalCap` parent next to its CCS
+# variants), and the ratio makes the result independent of the pathway unit.
+# Values: null (DEFAULT) - technology-share rule everywhere; results as before.
+#         a number in [0, 1] - an increasing technology takes the sector-share
+#         rule where the scenario starts it AT OR BELOW that share of the
+#         sector's capacity in the region. 0 switches exact-zero starts only;
+#         0.01 switches starts up to 1% of the sector; 1 switches every
+#         increasing technology. Checked in `altr_model/parameter_checks.py`.
+# A technology-geography switches in BOTH scenarios when EITHER starts it at or
+# below the threshold, so one rule builds both pathways. Decreasing technologies
+# never switch ("increasing" is read from the target pathway's direction, not
+# from a fixed technology list). A company still gets a trajectory only where
+# it holds an asset in that technology and geography: unlike PACTA, the rule
+# hands no build-out to a company with no presence in the technology, so part
+# of the scenario's build-out stays unallocated. The run log lists the
+# technology-geography pairs that switched.
+sector_share_start_threshold: null

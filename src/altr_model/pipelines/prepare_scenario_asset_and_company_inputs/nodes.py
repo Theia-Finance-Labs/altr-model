@@ -32,6 +32,9 @@ from altr_model.pipelines.prepare_scenario_asset_and_company_inputs._input_nodes
     filter_companies,
     filter_scenarios,
 )
+from altr_model.pipelines.prepare_scenario_asset_and_company_inputs._sector_share import (
+    apply_sector_share_rule,
+)
 
 FINANCIAL_SURFACE_COLUMNS = [
     "scenario",
@@ -155,8 +158,15 @@ def prepare_asset_forecast_panel(
 def prepare_company_projection_inputs(
     asset_forecast_panel: pd.DataFrame,
     scenario_pathways: pd.DataFrame,
+    sector_share_start_threshold: float | None = None,
 ) -> pd.DataFrame:
-    """Create one company-year row with baseline/target scenario columns."""
+    """Create one company-year row with baseline/target scenario columns.
+
+    ``sector_share_start_threshold`` (null = off) moves an increasing
+    technology that the scenario starts at or below that share of the sector
+    from the technology-share rule to the sector-share rule - see
+    ``_sector_share.py``.
+    """
     company_forecasts = aggregate_assets_to_company_level(asset_forecast_panel)
     first_activity = (
         company_forecasts.sort_values("year")
@@ -188,6 +198,9 @@ def prepare_company_projection_inputs(
     )
     scenarios["scenario_activity"] = scenarios["initial_company_activity"] * (
         1 + scenarios["tmsr"]
+    )
+    scenarios = apply_sector_share_rule(
+        scenarios, scenario_pathways, sector_share_start_threshold
     )
     scenarios = scenarios.sort_values(
         ["scenario", "company_id", "scenario_geography", "sector", "technology", "year"]
