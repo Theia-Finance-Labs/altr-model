@@ -184,10 +184,11 @@ The same reasoning removed the former replacement-CapEx switch and rate on
 
 `carbon_cost_method` chooses between charging each technology's **full** emission
 factor (`"full_ef"`, the default) and charging only the **excess** over the
-price-setting generator (`"differential_ef"`). The differential method suits IAMs
-whose electricity prices already embed the marginal generator's carbon cost;
-`"full_ef"` suits IAMs whose prices barely move with carbon stringency, where
-there is nothing to double-count.
+price-setting generator (`"differential_ef"`). `"full_ef"` fits the power price as
+delivered: in most IAMs it rises with the carbon price, that rise is revenue, and
+the plant pays for its own emissions once. The differential method fits only a
+power price with the marginal generator's carbon cost taken out; on a price that
+still holds it, the relief counts twice.
 
 The key acts on a marginal emission factor produced by the market-clearing-price
 adjustment, which this codebase does not carry. The marginal EF is therefore 0,

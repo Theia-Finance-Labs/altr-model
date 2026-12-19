@@ -481,14 +481,14 @@ def compute_ops_block(
         apply_continued_om_shock: Apply continued O&M at first-year capacity to shock trajectories
         carbon_cost_method: How emission factors enter the carbon cost.
             - "full_ef" (default): cost = Q × cp × EF. Each technology pays for
-              everything it emits. Right for IAMs whose electricity prices barely
-              move with carbon stringency (WITCH: a $9/MWh C1→C7 price spread
-              against a $722/tCO2 carbon-price difference), where there is no
-              embedded carbon to double-count.
+              everything it emits and receives the scenario's power price as
+              delivered. In most IAMs that price rises with the carbon price
+              (WITCH: about +60% in 2025-2030, +6% in 2050); the rise is
+              revenue, so with market_passthrough 0 carbon counts once.
             - "differential_ef": cost = Q × cp × max(EF − marginal_EF, 0), i.e.
-              only the excess over the price-setting generator. Right for IAMs
-              whose prices already embed the marginal generator's carbon cost
-              (AIM/CGE: a $64/MWh spread).
+              only the excess over the price-setting generator. Only for a
+              power price with the marginal generator's carbon cost taken out;
+              on a price that still holds it, the relief counts twice.
 
     ``carbon_cost_method`` reads ``marginal_emission_factor``, which the
     market-clearing-price adjustment PRODUCED. That adjustment is retired in

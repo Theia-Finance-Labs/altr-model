@@ -127,7 +127,7 @@ scenario/technology/geography/year.
 | `sector` | string | Economic sector the pathway applies to. |
 | `technology` | string | Technology the pathway applies to within its sector. |
 | `technology_type` | string | Carbon classification of the technology (`carbontech` / `greentech`). |
-| `scenario_price` | float | Output (power) price under this scenario, in **USD per MWh, real terms, excluding carbon**. The carbon charge is added separately from `carbon_price_usd_per_tco2`, so a carbon-inclusive price double-charges every carbontech asset. |
+| `scenario_price` | float | Output (power) price under this scenario, in **USD per MWh, real terms, as the scenario model reports it** (AR6 `Price\|Secondary Energy\|Electricity`). In most models this price rises with the carbon price. That rise is revenue for every plant; each plant's own emissions are charged separately from `carbon_price_usd_per_tco2`, so keep `market_passthrough` at 0 with this source - a value above 0 gives the plant the same relief twice. |
 | `scenario_pathway` | float | Projected production/capacity pathway value for this row. |
 | `scenario_capacity_factor` | float | Fraction of nameplate capacity assumed under this scenario. |
 | `year` | int | Year this row's pathway values apply to. |
@@ -139,7 +139,7 @@ scenario/technology/geography/year.
 | `capacity_additions_mw_per_yr` | float | Projected annual capacity additions under the scenario. |
 | `scrap_usd_per_mw` | float | Decommissioning cost anchor per MW. The extract convention is **negative** (`-capital_cost/2`); the model charges `abs(scrap_usd_per_mw)` as a positive outflow at retirement, so either sign produces a cost - never a receipt. |
 | `carbon_price_usd_per_tco2` | float | Carbon price assumed under this scenario, in USD per tonne of CO2, real terms. |
-| `fuel_price` | float | Fuel input price, in **USD per MWh of fuel energy** - the model divides it by `efficiency_decimal` to get fuel cost per MWh of output. Deliver `0.0` for non-fuel technologies. |
+| `fuel_price` | float | Fuel input price, in **USD per MWh of fuel energy**, **excluding carbon** (AR6 `Price\|Primary Energy\|Coal`, `Gas`, `Oil`). The secondary-energy fuel price holds the carbon price, so with it every fossil plant pays for carbon twice. The model divides it by `efficiency_decimal` to get fuel cost per MWh of output. Deliver `0.0` for non-fuel technologies. |
 
 All twenty columns are required - the scenarios check is the strictest of the
 three, and a bare prices-and-pathways extract that passes a casual eyeball
@@ -167,7 +167,7 @@ column:
 
 | Input column | Name inside the model |
 | --- | --- |
-| `scenario_price` | `power_price_excarbon_usd_per_mwh` (under `price_floor.method: lrmc`, lifted to at least `price_floor_lrmc` wherever the baseline scenario's usable thermal price setter gives a positive floor for that region-year; otherwise delivered as is) |
+| `scenario_price` | `power_price_excarbon_usd_per_mwh` - a historical name: the price is as delivered and no carbon is taken out of it (under `price_floor.method: lrmc`, lifted to at least `price_floor_lrmc` wherever the baseline scenario's usable thermal price setter gives a positive floor for that region-year; otherwise delivered as is) |
 | `fuel_price` | `fuel_price_usd_per_mwh_fuel` |
 | `scenario_capacity_factor` | `capacity_factor` |
 | `capital_cost_usd_per_mw` | `capex_usd_per_mw` |
